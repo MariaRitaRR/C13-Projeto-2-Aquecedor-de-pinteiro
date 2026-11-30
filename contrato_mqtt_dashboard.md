@@ -24,7 +24,7 @@ Exemplo de tópico completo: `inatel/2026/c13/campanula/cmd/sp1`
 | `cmd/sp2` | Dashboard → ESP | número em °C (ex.: `32`) | sim | ao alterar |
 | `cmd/sp3` | Dashboard → ESP | número em °C (ex.: `35`) | sim | ao alterar |
 | `cmd/sp_ativo` | Dashboard → ESP | `1`, `2` ou `3` | sim | ao trocar |
-| `cmd/tamb` | Dashboard → ESP | número em °C (perturbação) — **A DEFINIR se entra** | sim | ao alterar |
+| `cmd/tamb` | Dashboard → ESP | número em °C (perturbação) | sim | ao alterar |
 | `dados` | ESP → Dashboard | JSON da amostra | não | a cada amostra |
 | `estado` | ESP → Dashboard | JSON da configuração aplicada | sim | quando mudar |
 | `status` | ESP → Dashboard | `online` / `offline` (Last Will) | sim | ao conectar/cair |
@@ -88,4 +88,4 @@ Dá para usar o **MQTT Explorer**: eu publico dados falsos no tópico `dados` e 
 
 ---
 
-**Em aberto para decidirmos juntas:** valor do Ts e se o `cmd/tamb` entra.
+**Em aberto para decidirmos juntas:** valor do Ts
