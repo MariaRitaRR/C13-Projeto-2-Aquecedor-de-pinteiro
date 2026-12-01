@@ -1,0 +1,1010 @@
+[
+    {
+        "id": "flow_aquecedor",
+        "type": "tab",
+        "label": "Aquecedor - Dashboard",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "tab_mqtt_c13",
+        "type": "tab",
+        "label": "MQTT - Comunicacao",
+        "disabled": false,
+        "info": "Recebimento dos dados do aquecedor pelo broker MQTT."
+    },
+    {
+        "id": "c13_virtual_tab",
+        "type": "tab",
+        "label": "ESP32 Virtual - Simulador",
+        "disabled": false,
+        "info": "Simulador virtual do ESP32 para o projeto C13. Recebe comandos MQTT, simula o controle e publica dados, estado e status."
+    },
+    {
+        "id": "tab_dashboard",
+        "type": "ui_tab",
+        "name": "Aquecedor",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "group_dashboard",
+        "type": "ui_group",
+        "name": "Monitoramento",
+        "tab": "tab_dashboard",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "5babd3025cd5dc83",
+        "type": "ui_base",
+        "theme": {
+            "name": "theme-light",
+            "lightTheme": {
+                "default": "#0094CE",
+                "baseColor": "#0094CE",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "darkTheme": {
+                "default": "#097479",
+                "baseColor": "#097479",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "customTheme": {
+                "name": "Untitled Theme 1",
+                "default": "#4B7930",
+                "baseColor": "#4B7930",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+            },
+            "themeState": {
+                "base-color": {
+                    "default": "#0094CE",
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-backgroundColor": {
+                    "value": "#fafafa",
+                    "edited": false
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-textColor": {
+                    "value": "#1bbfff",
+                    "edited": false
+                },
+                "group-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "widget-textColor": {
+                    "value": "#111111",
+                    "edited": false
+                },
+                "widget-backgroundColor": {
+                    "value": "#0094ce",
+                    "edited": false
+                },
+                "widget-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
+            },
+            "angularTheme": {
+                "primary": "indigo",
+                "accents": "blue",
+                "warn": "red",
+                "background": "grey",
+                "palette": "light"
+            }
+        },
+        "site": {
+            "name": "Node-RED Dashboard",
+            "hideToolbar": "false",
+            "allowSwipe": "false",
+            "lockMenu": "false",
+            "allowTempTheme": "true",
+            "dateFormat": "DD/MM/YYYY",
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
+        }
+    },
+    {
+        "id": "broker_hivemq_c13",
+        "type": "mqtt-broker",
+        "name": "HiveMQ - C13",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "c13-dashboard-raissa-20261130",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "c13_hivemq_broker",
+        "type": "mqtt-broker",
+        "name": "HiveMQ C13 (broker público)",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "node-red-c13-virtual-simulator",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "inatel/2026/c13/campanula/status",
+        "birthQos": "0",
+        "birthPayload": "online",
+        "birthMsg": {},
+        "closeTopic": "inatel/2026/c13/campanula/status",
+        "closeQos": "0",
+        "closePayload": "offline",
+        "closeMsg": {},
+        "willTopic": "inatel/2026/c13/campanula/status",
+        "willQos": "0",
+        "willPayload": "offline",
+        "willMsg": {}
+    },
+    {
+        "id": "inject_simulacao",
+        "type": "inject",
+        "z": "flow_aquecedor",
+        "name": "Iniciar simulacao",
+        "props": [],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "x": 160,
+        "y": 200,
+        "wires": [
+            [
+                "function_simulacao"
+            ]
+        ]
+    },
+    {
+        "id": "function_simulacao",
+        "type": "function",
+        "z": "flow_aquecedor",
+        "name": "Simulacao do aquecedor",
+        "func": "\n// Parâmetros da simulação\nconst TS = 1;             // Tempo de uma amostra: 1 segundo\nconst GANHO_TERMICO = 0.25;\nconst ALPHA = 0.08;\nconst KP = 5;\n\n// Recuperar estados anteriores\nlet temp = context.get(\"temp\");\nlet k = context.get(\"k\") ?? 0;\nlet erroAnterior = context.get(\"erroAnterior\");\n\n// Valores iniciais\nif (!Number.isFinite(temp)) {\n    temp = 20;\n}\n\n// Recuperar setpoint e temperatura ambiente\nlet sp = Number(flow.get(\"sp\") ?? 32);\nlet tamb = Number(flow.get(\"tamb\") ?? 20);\n\n// Limitar valores permitidos\nsp = Math.max(20, Math.min(40, sp));\ntamb = Math.max(20, Math.min(40, tamb));\n\n// Calcular erro\nlet erro = sp - temp;\n\n// Potência de referência para manter o setpoint\nlet potenciaBase = (sp - tamb) / GANHO_TERMICO;\n\n// Controle proporcional simplificado\nlet u = potenciaBase + KP * erro;\n\n// Limitar potência entre 0 e 100%\nu = Math.max(0, Math.min(100, u));\n\n// Modelo térmico simplificado\nlet temperaturaEquilibrio = tamb + GANHO_TERMICO * u;\n\nlet novaTemp = temp + ALPHA * (temperaturaEquilibrio - temp);\n\n// Limitar temperatura da planta\ntemp = Math.max(20, Math.min(40, novaTemp));\n\n// Calcular variação do erro\nif (!Number.isFinite(erroAnterior)) {\n    erroAnterior = erro;\n}\n\nlet de = erro - erroAnterior;\n\n// Atualizar contador\nk++;\n\n// Guardar estados para a próxima amostra\ncontext.set(\"temp\", temp);\ncontext.set(\"k\", k);\ncontext.set(\"erroAnterior\", erro);\n\n// Guardar valores atuais no fluxo\nflow.set(\"sp\", sp);\nflow.set(\"tamb\", tamb);\n\n// Arredondar valores\ntemp = Number(temp.toFixed(2));\nerro = Number(erro.toFixed(2));\nde = Number(de.toFixed(2));\nu = Number(u.toFixed(2));\ntamb = Number(tamb.toFixed(2));\n\n// Atualizar mensagens do dashboard\nreturn [\n    { payload: temp },\n    { payload: sp },\n    { payload: erro },\n    { payload: u },\n    { payload: de },\n    { payload: tamb },\n    [\n        {\n            topic: \"Temperatura\",\n            payload: temp\n        },\n        {\n            topic: \"Setpoint\",\n            payload: sp\n        }\n    ]\n];\n",
+        "outputs": 7,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "let k = context.get(\"k\") || 0;\nlet temp = context.get(\"temp\");\n\nif (temp === undefined) {\n    temp = 20;\n}\n\nlet sp = 32;\nlet tamb = 20;\n\nlet erro = sp - temp;\nlet u = Math.max(0, Math.min(100, erro * 8));\n\ntemp = temp + 0.08 * erro;\n\nlet erroAnterior = context.get(\"erroAnterior\");\nlet de = erroAnterior === undefined ? 0 : erro - erroAnterior;\n\nk++;\n\ncontext.set(\"k\", k);\ncontext.set(\"temp\", temp);\ncontext.set(\"erroAnterior\", erro);\n\nlet m1 = { payload: Number(temp.toFixed(2)) };\nlet m2 = { payload: sp };\nlet m3 = { payload: Number((sp - temp).toFixed(2)) };\nlet m4 = { payload: Number(u.toFixed(2)) };\nlet m5 = { payload: Number(de.toFixed(2)) };\nlet m6 = { payload: tamb };\n\nlet m7a = {\n    topic: \"Temperatura\",\n    payload: Number(temp.toFixed(2))\n};\n\nlet m7b = {\n    topic: \"Setpoint\",\n    payload: sp\n};\n\nreturn [m1, m2, m3, m4, m5, m6, [m7a, m7b]];\n",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 200,
+        "wires": [
+            [
+                "gauge_temp"
+            ],
+            [
+                "text_sp"
+            ],
+            [
+                "text_erro"
+            ],
+            [
+                "text_u"
+            ],
+            [
+                "text_de"
+            ],
+            [
+                "text_tamb"
+            ],
+            [
+                "chart_temp"
+            ]
+        ]
+    },
+    {
+        "id": "gauge_temp",
+        "type": "ui_gauge",
+        "z": "flow_aquecedor",
+        "name": "Temperatura PV",
+        "group": "group_dashboard",
+        "order": 1,
+        "width": 4,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Temperatura (PV)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 20,
+        "max": 40,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": 29,
+        "seg2": 35,
+        "x": 700,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "text_sp",
+        "type": "ui_text",
+        "z": "flow_aquecedor",
+        "group": "group_dashboard",
+        "order": 2,
+        "width": 4,
+        "height": 1,
+        "name": "Setpoint",
+        "label": "Setpoint (SP)",
+        "format": "{{msg.payload}} °C",
+        "layout": "row-spread",
+        "x": 700,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "text_erro",
+        "type": "ui_text",
+        "z": "flow_aquecedor",
+        "group": "group_dashboard",
+        "order": 3,
+        "width": 4,
+        "height": 1,
+        "name": "Erro",
+        "label": "Erro (e)",
+        "format": "{{msg.payload}} °C",
+        "layout": "row-spread",
+        "x": 700,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "text_u",
+        "type": "ui_text",
+        "z": "flow_aquecedor",
+        "group": "group_dashboard",
+        "order": 4,
+        "width": 4,
+        "height": 1,
+        "name": "Potencia",
+        "label": "Potencia (u)",
+        "format": "{{msg.payload}} %",
+        "layout": "row-spread",
+        "x": 700,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "text_de",
+        "type": "ui_text",
+        "z": "flow_aquecedor",
+        "group": "group_dashboard",
+        "order": 5,
+        "width": 4,
+        "height": 1,
+        "name": "Variacao erro",
+        "label": "Variacao do erro (de)",
+        "format": "{{msg.payload}} °C/amostra",
+        "layout": "row-spread",
+        "x": 700,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "text_tamb",
+        "type": "ui_text",
+        "z": "flow_aquecedor",
+        "group": "group_dashboard",
+        "order": 6,
+        "width": 4,
+        "height": 1,
+        "name": "Temperatura ambiente",
+        "label": "Temperatura ambiente (Tamb)",
+        "format": "{{msg.payload}} °C",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 700,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "chart_temp",
+        "type": "ui_chart",
+        "z": "flow_aquecedor",
+        "name": "Grafico temperatura",
+        "group": "group_dashboard",
+        "order": 7,
+        "width": 12,
+        "height": 6,
+        "label": "Temperatura e Setpoint",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Aguardando dados",
+        "dot": false,
+        "ymin": "20",
+        "ymax": "40",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "colors": [
+            "#1f77b4",
+            "#ff7f0e",
+            "#2ca02c"
+        ],
+        "outputs": 1,
+        "x": 700,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dropdown_sp",
+        "type": "ui_dropdown",
+        "z": "flow_aquecedor",
+        "name": "Selecionar SP",
+        "label": "Temperatura desejada",
+        "tooltip": "Escolha o setpoint",
+        "place": "Selecione a temperatura",
+        "group": "group_dashboard",
+        "order": 0,
+        "width": 6,
+        "height": 1,
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "SP1 - 29 °C",
+                "value": 29,
+                "type": "num"
+            },
+            {
+                "label": "SP2 - 32 °C",
+                "value": 32,
+                "type": "num"
+            },
+            {
+                "label": "SP3 - 35 °C",
+                "value": 35,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "sp",
+        "topicType": "str",
+        "className": "",
+        "x": 120,
+        "y": 400,
+        "wires": [
+            [
+                "function_set_sp"
+            ]
+        ]
+    },
+    {
+        "id": "function_set_sp",
+        "type": "function",
+        "z": "flow_aquecedor",
+        "name": "Atualizar setpoint",
+        "func": "const sp = Number(msg.payload);\n\nconst opcoes = {\n    29: 1,\n    32: 2,\n    35: 3\n};\n\nconst indice = opcoes[sp];\n\nif (!indice) {\n    node.warn(\"Setpoint inválido: \" + msg.payload);\n    return null;\n}\n\n// Atualiza o valor local do setpoint\nflow.set(\"sp\", sp);\n\n// Comando para selecionar o SP ativo\nconst msgAtivo = {\n    topic: \"inatel/2026/c13/campanula/cmd/sp_ativo\",\n    payload: indice\n};\n\n// Comando para atualizar o valor do SP\nconst msgSetpoint = {\n    topic: \"inatel/2026/c13/campanula/cmd/sp\" + indice,\n    payload: sp\n};\n\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: \"SP\" + indice + \" = \" + sp + \" °C\"\n});\n\nreturn [msgAtivo, msgSetpoint];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 400,
+        "wires": [
+            [
+                "f568f30305a09c4a"
+            ],
+            [
+                "72b6ddff941f9c70"
+            ]
+        ]
+    },
+    {
+        "id": "slider_tamb",
+        "type": "ui_slider",
+        "z": "flow_aquecedor",
+        "name": "Temperatura ambiente",
+        "label": "Temperatura ambiente (Tamb)",
+        "tooltip": "Ajuste a temperatura ambiente",
+        "group": "group_dashboard",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "passthru": true,
+        "outs": "end",
+        "topic": "tamb",
+        "topicType": "str",
+        "min": 10,
+        "max": 30,
+        "step": 1,
+        "className": "",
+        "x": 140,
+        "y": 460,
+        "wires": [
+            [
+                "function_set_tamb"
+            ]
+        ]
+    },
+    {
+        "id": "function_set_tamb",
+        "type": "function",
+        "z": "flow_aquecedor",
+        "name": "Atualizar Tamb",
+        "func": "const tamb = Number(msg.payload);\n\n// Validar temperatura ambiente\nif (!Number.isFinite(tamb) || tamb < 20 || tamb > 25) {\n    node.warn(\"Temperatura ambiente inválida: \" + msg.payload);\n    return null;\n}\n\n// Atualizar o estado local\nflow.set(\"tamb\", tamb);\n\n// Preparar comando MQTT\nmsg.topic = \"inatel/2026/c13/campanula/cmd/tamb\";\nmsg.payload = tamb;\n\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: \"Tamb = \" + tamb + \" °C\"\n});\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 460,
+        "wires": [
+            [
+                "4cedeb294259cb32"
+            ]
+        ]
+    },
+    {
+        "id": "4cedeb294259cb32",
+        "type": "mqtt out",
+        "z": "flow_aquecedor",
+        "name": "",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_hivemq_c13",
+        "x": 710,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "f568f30305a09c4a",
+        "type": "mqtt out",
+        "z": "flow_aquecedor",
+        "name": "Enviar SP ativo ao ESP32",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_hivemq_c13",
+        "x": 790,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "72b6ddff941f9c70",
+        "type": "mqtt out",
+        "z": "flow_aquecedor",
+        "name": "Enviar valor do SP ao ESP32",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_hivemq_c13",
+        "x": 800,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_dados_c13",
+        "type": "mqtt in",
+        "z": "tab_mqtt_c13",
+        "name": "Receber dados do ESP",
+        "topic": "inatel/2026/c13/campanula/dados",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_hivemq_c13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 100,
+        "wires": [
+            [
+                "func_parse_dados_c13"
+            ]
+        ]
+    },
+    {
+        "id": "func_parse_dados_c13",
+        "type": "function",
+        "z": "tab_mqtt_c13",
+        "name": "Interpretar dados JSON",
+        "func": "try {\n    if (Buffer.isBuffer(msg.payload)) {\n        msg.payload = msg.payload.toString();\n    }\n    if (typeof msg.payload === 'string') {\n        msg.payload = JSON.parse(msg.payload);\n    }\n    const d = msg.payload;\n    const campos = ['k', 'sp', 'temp', 'e', 'de', 'u', 'tamb'];\n    for (const campo of campos) {\n        if (typeof d[campo] !== 'number' || !Number.isFinite(d[campo])) {\n            node.warn('Campo ausente ou inválido: ' + campo);\n            return null;\n        }\n    }\n    msg.payload = d;\n    return msg;\n} catch (err) {\n    node.error('Erro ao interpretar JSON de dados: ' + err.message, msg);\n    return null;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 100,
+        "wires": [
+            [
+                "debug_dados_c13"
+            ]
+        ]
+    },
+    {
+        "id": "debug_dados_c13",
+        "type": "debug",
+        "z": "tab_mqtt_c13",
+        "name": "Dados recebidos",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_estado_c13",
+        "type": "mqtt in",
+        "z": "tab_mqtt_c13",
+        "name": "Receber estado do ESP",
+        "topic": "inatel/2026/c13/campanula/estado",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_hivemq_c13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 180,
+        "wires": [
+            [
+                "func_parse_estado_c13"
+            ]
+        ]
+    },
+    {
+        "id": "func_parse_estado_c13",
+        "type": "function",
+        "z": "tab_mqtt_c13",
+        "name": "Interpretar estado JSON",
+        "func": "try {\n    if (Buffer.isBuffer(msg.payload)) {\n        msg.payload = msg.payload.toString();\n    }\n    if (typeof msg.payload === 'string') {\n        msg.payload = JSON.parse(msg.payload);\n    }\n    const d = msg.payload;\n    if (typeof d.sp1 !== 'number' || typeof d.sp2 !== 'number' || typeof d.sp3 !== 'number' || ![1, 2, 3].includes(d.sp_ativo) || typeof d.tamb !== 'number') {\n        node.warn('Formato inválido no tópico estado');\n        return null;\n    }\n    msg.payload = d;\n    return msg;\n} catch (err) {\n    node.error('Erro ao interpretar JSON de estado: ' + err.message, msg);\n    return null;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 180,
+        "wires": [
+            [
+                "debug_estado_c13"
+            ]
+        ]
+    },
+    {
+        "id": "debug_estado_c13",
+        "type": "debug",
+        "z": "tab_mqtt_c13",
+        "name": "Estado confirmado pelo ESP",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 720,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_status_c13",
+        "type": "mqtt in",
+        "z": "tab_mqtt_c13",
+        "name": "Receber status do ESP",
+        "topic": "inatel/2026/c13/campanula/status",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_hivemq_c13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 260,
+        "wires": [
+            [
+                "debug_status_c13"
+            ]
+        ]
+    },
+    {
+        "id": "debug_status_c13",
+        "type": "debug",
+        "z": "tab_mqtt_c13",
+        "name": "Status de conexão do ESP",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 480,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "mqtt_csv_in_c13",
+        "type": "mqtt in",
+        "z": "tab_mqtt_c13",
+        "name": "Receber dados para CSV",
+        "topic": "inatel/2026/c13/campanula/dados",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_hivemq_c13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 360,
+        "wires": [
+            [
+                "func_csv_c13"
+            ]
+        ]
+    },
+    {
+        "id": "func_csv_c13",
+        "type": "function",
+        "z": "tab_mqtt_c13",
+        "name": "Preparar linha CSV",
+        "func": "try {\n    let d = msg.payload;\n    if (Buffer.isBuffer(d)) d = d.toString();\n    if (typeof d === 'string') d = JSON.parse(d);\n\n    const campos = ['k', 'sp', 'temp', 'e', 'de', 'u', 'tamb'];\n    for (const campo of campos) {\n        if (typeof d[campo] !== 'number' || !Number.isFinite(d[campo])) {\n            node.warn('Dado inválido ou ausente: ' + campo);\n            return null;\n        }\n    }\n\n    const valores = campos.map(campo => d[campo]);\n    const linha = valores.join(';');\n\n    if (!flow.get('csvCabecalhoCriado')) {\n        flow.set('csvCabecalhoCriado', true);\n        return [\n            { payload: 'k;sp;temp;e;de;u;tamb\\r\\n' + linha },\n            { payload: linha }\n        ];\n    }\n\n    msg.payload = linha;\n    return msg;\n} catch (err) {\n    node.error('Erro ao preparar CSV: ' + err.message, msg);\n    return null;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 360,
+        "wires": [
+            [
+                "file_csv_c13"
+            ]
+        ]
+    },
+    {
+        "id": "file_csv_c13",
+        "type": "file",
+        "z": "tab_mqtt_c13",
+        "name": "Salvar dados_aquecedor.csv",
+        "filename": "C:\\Users\\Samsung\\Desktop\\C13-Projeto-2-Aquecedor-de-pinteiro\\dados_aquecedor.csv",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": false,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 750,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "inject_teste_csv_c13",
+        "type": "inject",
+        "z": "tab_mqtt_c13",
+        "name": "TESTE - Gerar amostra CSV",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"k\":1,\"sp\":32,\"temp\":30.5,\"e\":1.5,\"de\":0.2,\"u\":65,\"tamb\":20}",
+        "payloadType": "json",
+        "x": 480,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c13_cmd_in",
+        "type": "mqtt in",
+        "z": "c13_virtual_tab",
+        "name": "Receber comandos do Dashboard",
+        "topic": "inatel/2026/c13/campanula/cmd/#",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "c13_hivemq_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 160,
+        "wires": [
+            [
+                "c13_cmd_fn"
+            ]
+        ]
+    },
+    {
+        "id": "c13_cmd_fn",
+        "type": "function",
+        "z": "c13_virtual_tab",
+        "name": "Processar comandos do ESP32 virtual",
+        "func": "// Estado mantido pelo ESP32 virtual\nlet estado = flow.get(\"estado_virtual\") || {\n    sp1: 29,\n    sp2: 32,\n    sp3: 35,\n    sp_ativo: 2,\n    tamb: 20\n};\n\nconst topico = String(msg.topic || \"\");\nconst valor = Number(msg.payload);\n\nif (!Number.isFinite(valor)) {\n    node.warn(\"Comando ignorado: payload não numérico em \" + topico);\n    return null;\n}\n\nif (topico.endsWith(\"/cmd/sp1\")) {\n    if (valor < 20 || valor > 40) return null;\n    estado.sp1 = valor;\n} else if (topico.endsWith(\"/cmd/sp2\")) {\n    if (valor < 20 || valor > 40) return null;\n    estado.sp2 = valor;\n} else if (topico.endsWith(\"/cmd/sp3\")) {\n    if (valor < 20 || valor > 40) return null;\n    estado.sp3 = valor;\n} else if (topico.endsWith(\"/cmd/sp_ativo\")) {\n    if (![1, 2, 3].includes(valor)) return null;\n    estado.sp_ativo = valor;\n} else if (topico.endsWith(\"/cmd/tamb\")) {\n    if (valor < 20 || valor > 25) return null;\n    estado.tamb = valor;\n} else {\n    node.warn(\"Tópico de comando não reconhecido: \" + topico);\n    return null;\n}\n\nflow.set(\"estado_virtual\", estado);\n\nreturn [\n    {\n        topic: \"inatel/2026/c13/campanula/estado\",\n        payload: estado\n    },\n    {\n        topic: \"inatel/2026/c13/campanula/status\",\n        payload: \"online\"\n    }\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 160,
+        "wires": [
+            [
+                "c13_mqtt_state_cmd"
+            ],
+            [
+                "c13_mqtt_status_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "c13_tick",
+        "type": "inject",
+        "z": "c13_virtual_tab",
+        "name": "Executar simulação (1 s)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "tick",
+        "payload": "",
+        "payloadType": "date",
+        "x": 190,
+        "y": 330,
+        "wires": [
+            [
+                "c13_sim_fn"
+            ]
+        ]
+    },
+    {
+        "id": "c13_sim_fn",
+        "type": "function",
+        "z": "c13_virtual_tab",
+        "name": "Simular controlador e planta térmica",
+        "func": "\n// Parâmetros da planta térmica\nconst a = 0.90;\nconst b = 0.024;\n\n// Recuperar estado do ESP32 virtual\nlet estado = flow.get(\"estado_virtual\") || {\n    sp1: 29,\n    sp2: 32,\n    sp3: 35,\n    sp_ativo: 2,\n    tamb: 20\n};\n\n// Recuperar variáveis anteriores\nlet k = context.get(\"k\") || 0;\nlet T = context.get(\"T\");\nlet erroAnterior = context.get(\"erroAnterior\");\n\n// Inicializar temperatura\nif (!Number.isFinite(T)) {\n    T = Number(estado.tamb);\n}\n\n// Recuperar setpoint ativo e temperatura ambiente\nlet SP = Number(estado[\"sp\" + estado.sp_ativo]);\nlet Tamb = Number(estado.tamb);\n\n// Validar valores\nif (!Number.isFinite(SP) || !Number.isFinite(Tamb)) {\n    node.warn(\"Setpoint ou temperatura ambiente inválidos\");\n    return null;\n}\n\n// Calcular erro e variação do erro\nlet e = SP - T;\n\nif (!Number.isFinite(erroAnterior)) {\n    erroAnterior = e;\n}\n\nlet de = e - erroAnterior;\n\n// Calcular potência de controle\nlet uEquilibrio = ((SP - Tamb) * (1 - a)) / b;\n\nlet u = uEquilibrio + (4.0 * e) + (0.5 * de);\n\n// Limitar potência entre 0 e 100%\nu = Math.max(0, Math.min(100, u));\n\n// Preparar dados da amostra\nk++;\n\nlet dados = {\n    k: k,\n    sp: Number(SP.toFixed(2)),\n    temp: Number(T.toFixed(2)),\n    e: Number(e.toFixed(2)),\n    de: Number(de.toFixed(2)),\n    u: Number(u.toFixed(2)),\n    tamb: Number(Tamb.toFixed(2))\n};\n\n// Atualizar modelo térmico\nlet Tnova = a * T + b * u + (1 - a) * Tamb;\n\n// Limitar temperatura\nTnova = Math.max(10, Math.min(50, Tnova));\n\n// Salvar estados para a próxima execução\ncontext.set(\"k\", k);\ncontext.set(\"T\", Tnova);\ncontext.set(\"erroAnterior\", e);\n\nflow.set(\"estado_virtual\", estado);\n\n// Preparar mensagens MQTT\nreturn [\n    {\n        topic: \"inatel/2026/c13/campanula/dados\",\n        payload: dados\n    },\n    {\n        topic: \"inatel/2026/c13/campanula/estado\",\n        payload: estado\n    },\n    {\n        topic: \"inatel/2026/c13/campanula/status\",\n        payload: \"online\"\n    }\n];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 510,
+        "y": 330,
+        "wires": [
+            [
+                "c13_mqtt_data",
+                "c13_debug"
+            ],
+            [
+                "c13_mqtt_state_sim"
+            ],
+            [
+                "c13_mqtt_status_sim"
+            ]
+        ]
+    },
+    {
+        "id": "c13_mqtt_data",
+        "type": "mqtt out",
+        "z": "c13_virtual_tab",
+        "name": "Publicar dados",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c13_hivemq_broker",
+        "x": 840,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "c13_mqtt_state_cmd",
+        "type": "mqtt out",
+        "z": "c13_virtual_tab",
+        "name": "Publicar estado (comando)",
+        "topic": "",
+        "qos": "0",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c13_hivemq_broker",
+        "x": 850,
+        "y": 150,
+        "wires": []
+    },
+    {
+        "id": "c13_mqtt_status_cmd",
+        "type": "mqtt out",
+        "z": "c13_virtual_tab",
+        "name": "Publicar status (comando)",
+        "topic": "",
+        "qos": "0",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c13_hivemq_broker",
+        "x": 850,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "c13_mqtt_state_sim",
+        "type": "mqtt out",
+        "z": "c13_virtual_tab",
+        "name": "Publicar estado (simulação)",
+        "topic": "",
+        "qos": "0",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c13_hivemq_broker",
+        "x": 850,
+        "y": 370,
+        "wires": []
+    },
+    {
+        "id": "c13_mqtt_status_sim",
+        "type": "mqtt out",
+        "z": "c13_virtual_tab",
+        "name": "Publicar status online",
+        "topic": "",
+        "qos": "0",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c13_hivemq_broker",
+        "x": 850,
+        "y": 430,
+        "wires": []
+    },
+    {
+        "id": "c13_debug",
+        "type": "debug",
+        "z": "c13_virtual_tab",
+        "name": "Conferir dados simulados",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 850,
+        "y": 330,
+        "wires": []
+    },
+    {
+        "id": "aea3ad345382c050",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
