@@ -5,6 +5,11 @@ Mostra os termos de saída inteiros, o conjunto cortado/unido e o centroide.
 """
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+# Caminhos montados a partir da localização do script (funciona de qualquer pasta)
+PASTA_IMAGENS = Path(__file__).resolve().parent.parent / "imagens"
+PASTA_IMAGENS.mkdir(exist_ok=True)
 
 # Universo da saída: mesmo passo de 0,5 % usado no ESP32
 u = np.arange(0, 100.5, 0.5)
@@ -69,5 +74,5 @@ ax.grid(alpha=0.3)
 ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), frameon=False)
 
 plt.tight_layout()
-plt.savefig("imagens/exemplo_centroide.png", dpi=150)
+plt.savefig(PASTA_IMAGENS / "exemplo_centroide.png", dpi=150)
 plt.show()

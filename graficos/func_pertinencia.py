@@ -1,5 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+# Caminhos montados a partir da localização do script (funciona de qualquer pasta)
+PASTA_IMAGENS = Path(__file__).resolve().parent.parent / "imagens"
+PASTA_IMAGENS.mkdir(exist_ok=True)
 
 #função de pertinencia do erro
 ERRO = {
@@ -77,5 +82,5 @@ zoom.tick_params(labelsize=7)
 zoom.grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig("imagens/funcoes_pertinencia.png", dpi=150)
+plt.savefig(PASTA_IMAGENS / "funcoes_pertinencia.png", dpi=150)
 plt.show()
