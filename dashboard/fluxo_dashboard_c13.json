@@ -17,7 +17,7 @@
         "id": "c13_virtual_tab",
         "type": "tab",
         "label": "ESP32 Virtual - Simulador",
-        "disabled": false,
+        "disabled": true,
         "info": "Simulador virtual do ESP32 para o projeto C13. Recebe comandos MQTT, simula o controle e publica dados, estado e status."
     },
     {
@@ -139,7 +139,7 @@
         "name": "HiveMQ - C13",
         "broker": "broker.hivemq.com",
         "port": "1883",
-        "clientid": "c13-dashboard-raissa-20261130",
+        "clientid": "",
         "autoConnect": true,
         "usetls": false,
         "protocolVersion": "4",
@@ -186,63 +186,6 @@
         "willQos": "0",
         "willPayload": "offline",
         "willMsg": {}
-    },
-    {
-        "id": "inject_simulacao",
-        "type": "inject",
-        "z": "flow_aquecedor",
-        "name": "Iniciar simulacao",
-        "props": [],
-        "repeat": "1",
-        "crontab": "",
-        "once": true,
-        "onceDelay": "1",
-        "topic": "",
-        "x": 160,
-        "y": 200,
-        "wires": [
-            [
-                "function_simulacao"
-            ]
-        ]
-    },
-    {
-        "id": "function_simulacao",
-        "type": "function",
-        "z": "flow_aquecedor",
-        "name": "Simulacao do aquecedor",
-        "func": "\n// Parâmetros da simulação\nconst TS = 1;             // Tempo de uma amostra: 1 segundo\nconst GANHO_TERMICO = 0.25;\nconst ALPHA = 0.08;\nconst KP = 5;\n\n// Recuperar estados anteriores\nlet temp = context.get(\"temp\");\nlet k = context.get(\"k\") ?? 0;\nlet erroAnterior = context.get(\"erroAnterior\");\n\n// Valores iniciais\nif (!Number.isFinite(temp)) {\n    temp = 20;\n}\n\n// Recuperar setpoint e temperatura ambiente\nlet sp = Number(flow.get(\"sp\") ?? 32);\nlet tamb = Number(flow.get(\"tamb\") ?? 20);\n\n// Limitar valores permitidos\nsp = Math.max(20, Math.min(40, sp));\ntamb = Math.max(20, Math.min(40, tamb));\n\n// Calcular erro\nlet erro = sp - temp;\n\n// Potência de referência para manter o setpoint\nlet potenciaBase = (sp - tamb) / GANHO_TERMICO;\n\n// Controle proporcional simplificado\nlet u = potenciaBase + KP * erro;\n\n// Limitar potência entre 0 e 100%\nu = Math.max(0, Math.min(100, u));\n\n// Modelo térmico simplificado\nlet temperaturaEquilibrio = tamb + GANHO_TERMICO * u;\n\nlet novaTemp = temp + ALPHA * (temperaturaEquilibrio - temp);\n\n// Limitar temperatura da planta\ntemp = Math.max(20, Math.min(40, novaTemp));\n\n// Calcular variação do erro\nif (!Number.isFinite(erroAnterior)) {\n    erroAnterior = erro;\n}\n\nlet de = erro - erroAnterior;\n\n// Atualizar contador\nk++;\n\n// Guardar estados para a próxima amostra\ncontext.set(\"temp\", temp);\ncontext.set(\"k\", k);\ncontext.set(\"erroAnterior\", erro);\n\n// Guardar valores atuais no fluxo\nflow.set(\"sp\", sp);\nflow.set(\"tamb\", tamb);\n\n// Arredondar valores\ntemp = Number(temp.toFixed(2));\nerro = Number(erro.toFixed(2));\nde = Number(de.toFixed(2));\nu = Number(u.toFixed(2));\ntamb = Number(tamb.toFixed(2));\n\n// Atualizar mensagens do dashboard\nreturn [\n    { payload: temp },\n    { payload: sp },\n    { payload: erro },\n    { payload: u },\n    { payload: de },\n    { payload: tamb },\n    [\n        {\n            topic: \"Temperatura\",\n            payload: temp\n        },\n        {\n            topic: \"Setpoint\",\n            payload: sp\n        }\n    ]\n];\n",
-        "outputs": 7,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "let k = context.get(\"k\") || 0;\nlet temp = context.get(\"temp\");\n\nif (temp === undefined) {\n    temp = 20;\n}\n\nlet sp = 32;\nlet tamb = 20;\n\nlet erro = sp - temp;\nlet u = Math.max(0, Math.min(100, erro * 8));\n\ntemp = temp + 0.08 * erro;\n\nlet erroAnterior = context.get(\"erroAnterior\");\nlet de = erroAnterior === undefined ? 0 : erro - erroAnterior;\n\nk++;\n\ncontext.set(\"k\", k);\ncontext.set(\"temp\", temp);\ncontext.set(\"erroAnterior\", erro);\n\nlet m1 = { payload: Number(temp.toFixed(2)) };\nlet m2 = { payload: sp };\nlet m3 = { payload: Number((sp - temp).toFixed(2)) };\nlet m4 = { payload: Number(u.toFixed(2)) };\nlet m5 = { payload: Number(de.toFixed(2)) };\nlet m6 = { payload: tamb };\n\nlet m7a = {\n    topic: \"Temperatura\",\n    payload: Number(temp.toFixed(2))\n};\n\nlet m7b = {\n    topic: \"Setpoint\",\n    payload: sp\n};\n\nreturn [m1, m2, m3, m4, m5, m6, [m7a, m7b]];\n",
-        "finalize": "",
-        "libs": [],
-        "x": 410,
-        "y": 200,
-        "wires": [
-            [
-                "gauge_temp"
-            ],
-            [
-                "text_sp"
-            ],
-            [
-                "text_erro"
-            ],
-            [
-                "text_u"
-            ],
-            [
-                "text_de"
-            ],
-            [
-                "text_tamb"
-            ],
-            [
-                "chart_temp"
-            ]
-        ]
     },
     {
         "id": "gauge_temp",
@@ -395,64 +338,41 @@
         "type": "ui_dropdown",
         "z": "flow_aquecedor",
         "name": "Selecionar SP",
-        "label": "Temperatura desejada",
-        "tooltip": "Escolha o setpoint",
-        "place": "Selecione a temperatura",
+        "label": "SP ativo",
+        "tooltip": "Escolha qual setpoint o controlador usa",
+        "place": "Selecione o SP",
         "group": "group_dashboard",
         "order": 0,
         "width": 6,
         "height": 1,
-        "passthru": true,
+        "passthru": false,
         "multiple": false,
         "options": [
             {
-                "label": "SP1 - 29 °C",
-                "value": 29,
+                "label": "SP1",
+                "value": 1,
                 "type": "num"
             },
             {
-                "label": "SP2 - 32 °C",
-                "value": 32,
+                "label": "SP2",
+                "value": 2,
                 "type": "num"
             },
             {
-                "label": "SP3 - 35 °C",
-                "value": 35,
+                "label": "SP3",
+                "value": 3,
                 "type": "num"
             }
         ],
         "payload": "",
-        "topic": "sp",
+        "topic": "inatel/2026/c13/campanula/cmd/sp_ativo",
         "topicType": "str",
         "className": "",
-        "x": 120,
-        "y": 400,
-        "wires": [
-            [
-                "function_set_sp"
-            ]
-        ]
-    },
-    {
-        "id": "function_set_sp",
-        "type": "function",
-        "z": "flow_aquecedor",
-        "name": "Atualizar setpoint",
-        "func": "const sp = Number(msg.payload);\n\nconst opcoes = {\n    29: 1,\n    32: 2,\n    35: 3\n};\n\nconst indice = opcoes[sp];\n\nif (!indice) {\n    node.warn(\"Setpoint inválido: \" + msg.payload);\n    return null;\n}\n\n// Atualiza o valor local do setpoint\nflow.set(\"sp\", sp);\n\n// Comando para selecionar o SP ativo\nconst msgAtivo = {\n    topic: \"inatel/2026/c13/campanula/cmd/sp_ativo\",\n    payload: indice\n};\n\n// Comando para atualizar o valor do SP\nconst msgSetpoint = {\n    topic: \"inatel/2026/c13/campanula/cmd/sp\" + indice,\n    payload: sp\n};\n\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: \"SP\" + indice + \" = \" + sp + \" °C\"\n});\n\nreturn [msgAtivo, msgSetpoint];\n",
-        "outputs": 2,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 470,
-        "y": 400,
+        "x": 380,
+        "y": 420,
         "wires": [
             [
                 "f568f30305a09c4a"
-            ],
-            [
-                "72b6ddff941f9c70"
             ]
         ]
     },
@@ -471,9 +391,9 @@
         "outs": "end",
         "topic": "tamb",
         "topicType": "str",
-        "min": 10,
-        "max": 30,
-        "step": 1,
+        "min": "20",
+        "max": "25",
+        "step": "0.5",
         "className": "",
         "x": 140,
         "y": 460,
@@ -507,54 +427,256 @@
         "id": "4cedeb294259cb32",
         "type": "mqtt out",
         "z": "flow_aquecedor",
-        "name": "",
+        "name": "Enviar Tamb ao ESP32",
         "topic": "",
         "qos": "",
-        "retain": "",
+        "retain": "true",
         "respTopic": "",
         "contentType": "",
         "userProps": "",
         "correl": "",
         "expiry": "",
         "broker": "broker_hivemq_c13",
-        "x": 710,
-        "y": 500,
+        "x": 750,
+        "y": 460,
         "wires": []
     },
     {
         "id": "f568f30305a09c4a",
         "type": "mqtt out",
         "z": "flow_aquecedor",
-        "name": "Enviar SP ativo ao ESP32",
+        "name": "Enviar comandos ao ESP32",
         "topic": "",
         "qos": "0",
-        "retain": "false",
+        "retain": "true",
         "respTopic": "",
         "contentType": "",
         "userProps": "",
         "correl": "",
         "expiry": "",
         "broker": "broker_hivemq_c13",
-        "x": 790,
-        "y": 380,
+        "x": 740,
+        "y": 400,
         "wires": []
     },
     {
-        "id": "72b6ddff941f9c70",
-        "type": "mqtt out",
+        "id": "7b8febc65e3a2293",
+        "type": "link in",
         "z": "flow_aquecedor",
-        "name": "Enviar valor do SP ao ESP32",
-        "topic": "",
-        "qos": "0",
-        "retain": "false",
-        "respTopic": "",
-        "contentType": "",
-        "userProps": "",
-        "correl": "",
-        "expiry": "",
-        "broker": "broker_hivemq_c13",
-        "x": 800,
-        "y": 440,
+        "name": "link in 1",
+        "links": [
+            "e76a1494ed71ed2f"
+        ],
+        "x": 275,
+        "y": 220,
+        "wires": [
+            [
+                "24060e41e30ee715"
+            ]
+        ]
+    },
+    {
+        "id": "24060e41e30ee715",
+        "type": "function",
+        "z": "flow_aquecedor",
+        "name": "Separar campos",
+        "func": "const d = msg.payload;\nreturn [\n    { payload: d.temp },\n    { payload: d.sp },\n    { payload: d.e },\n    { payload: d.u },\n    { payload: d.de },\n    { payload: d.tamb },\n    [{ topic: \"Temperatura\", payload: d.temp },\n    { topic: \"Setpoint\", payload: d.sp }]\n];",
+        "outputs": 7,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 220,
+        "wires": [
+            [
+                "gauge_temp"
+            ],
+            [
+                "text_sp"
+            ],
+            [
+                "text_erro"
+            ],
+            [
+                "text_u"
+            ],
+            [
+                "text_de"
+            ],
+            [
+                "text_tamb"
+            ],
+            [
+                "chart_temp"
+            ]
+        ]
+    },
+    {
+        "id": "451a63694f2c6806",
+        "type": "ui_numeric",
+        "z": "flow_aquecedor",
+        "name": "SP1",
+        "label": "SP1 (°C)",
+        "tooltip": "",
+        "group": "group_dashboard",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": false,
+        "topic": "inatel/2026/c13/campanula/cmd/sp1",
+        "topicType": "str",
+        "format": "{{value}} °C",
+        "min": "20",
+        "max": "40",
+        "step": "0.5",
+        "className": "",
+        "x": 410,
+        "y": 300,
+        "wires": [
+            [
+                "f568f30305a09c4a"
+            ]
+        ]
+    },
+    {
+        "id": "dd2e04d4797cf3b1",
+        "type": "ui_numeric",
+        "z": "flow_aquecedor",
+        "name": "SP2",
+        "label": "SP2 (°C)",
+        "tooltip": "",
+        "group": "group_dashboard",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": false,
+        "topic": "inatel/2026/c13/campanula/cmd/sp2",
+        "topicType": "str",
+        "format": "{{value}} °C",
+        "min": "20",
+        "max": "40",
+        "step": "0.5",
+        "className": "",
+        "x": 410,
+        "y": 340,
+        "wires": [
+            [
+                "f568f30305a09c4a"
+            ]
+        ]
+    },
+    {
+        "id": "234bbe35b72b9ba7",
+        "type": "ui_numeric",
+        "z": "flow_aquecedor",
+        "name": "SP3",
+        "label": "SP3 (°C)",
+        "tooltip": "",
+        "group": "group_dashboard",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": false,
+        "topic": "inatel/2026/c13/campanula/cmd/sp3",
+        "topicType": "str",
+        "format": "{{value}} °C",
+        "min": "20",
+        "max": "40",
+        "step": "0.5",
+        "className": "",
+        "x": 410,
+        "y": 380,
+        "wires": [
+            [
+                "f568f30305a09c4a"
+            ]
+        ]
+    },
+    {
+        "id": "a8d24c070c6e5169",
+        "type": "link in",
+        "z": "flow_aquecedor",
+        "name": "Estado ESP",
+        "links": [
+            "531ba964836a123a"
+        ],
+        "x": 25,
+        "y": 340,
+        "wires": [
+            [
+                "0ca7926bb093b179"
+            ]
+        ]
+    },
+    {
+        "id": "0ca7926bb093b179",
+        "type": "function",
+        "z": "flow_aquecedor",
+        "name": "Estado para widgets",
+        "func": "const d = msg.payload;\nreturn [{ payload: d.sp1 }, { payload: d.sp2 }, { payload: d.sp3 }, { payload: d.sp_ativo }];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 160,
+        "y": 340,
+        "wires": [
+            [
+                "451a63694f2c6806"
+            ],
+            [
+                "dd2e04d4797cf3b1"
+            ],
+            [
+                "234bbe35b72b9ba7"
+            ],
+            [
+                "dropdown_sp"
+            ]
+        ]
+    },
+    {
+        "id": "36681ff8c4ecfff8",
+        "type": "link in",
+        "z": "flow_aquecedor",
+        "name": "Status Esp",
+        "links": [
+            "134a6232ada13bcb"
+        ],
+        "x": 55,
+        "y": 540,
+        "wires": [
+            [
+                "3e5e6a5e6ef00ec5"
+            ]
+        ]
+    },
+    {
+        "id": "3e5e6a5e6ef00ec5",
+        "type": "ui_text",
+        "z": "flow_aquecedor",
+        "group": "group_dashboard",
+        "order": 12,
+        "width": 0,
+        "height": 0,
+        "name": "Status do ESP",
+        "label": "Status do ESP",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 200,
+        "y": 540,
         "wires": []
     },
     {
@@ -594,7 +716,8 @@
         "y": 100,
         "wires": [
             [
-                "debug_dados_c13"
+                "debug_dados_c13",
+                "e76a1494ed71ed2f"
             ]
         ]
     },
@@ -611,7 +734,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 700,
+        "x": 810,
         "y": 100,
         "wires": []
     },
@@ -652,7 +775,8 @@
         "y": 180,
         "wires": [
             [
-                "debug_estado_c13"
+                "debug_estado_c13",
+                "531ba964836a123a"
             ]
         ]
     },
@@ -669,8 +793,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 720,
-        "y": 180,
+        "x": 780,
+        "y": 220,
         "wires": []
     },
     {
@@ -690,7 +814,8 @@
         "y": 260,
         "wires": [
             [
-                "debug_status_c13"
+                "debug_status_c13",
+                "134a6232ada13bcb"
             ]
         ]
     },
@@ -757,7 +882,7 @@
         "type": "file",
         "z": "tab_mqtt_c13",
         "name": "Salvar dados_aquecedor.csv",
-        "filename": "C:\\Users\\Samsung\\Desktop\\C13-Projeto-2-Aquecedor-de-pinteiro\\dados_aquecedor.csv",
+        "filename": "C:\\Users\\Samsung\\Desktop\\C13-Projeto-2-Aquecedor-de-pinteiro\\dados\\dados_aquecedor.csv",
         "filenameType": "str",
         "appendNewline": true,
         "createDir": false,
@@ -791,6 +916,45 @@
         "wires": [
             []
         ]
+    },
+    {
+        "id": "e76a1494ed71ed2f",
+        "type": "link out",
+        "z": "tab_mqtt_c13",
+        "name": "Dados ESP",
+        "mode": "link",
+        "links": [
+            "7b8febc65e3a2293"
+        ],
+        "x": 625,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "531ba964836a123a",
+        "type": "link out",
+        "z": "tab_mqtt_c13",
+        "name": "Estado ESP",
+        "mode": "link",
+        "links": [
+            "a8d24c070c6e5169"
+        ],
+        "x": 675,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "134a6232ada13bcb",
+        "type": "link out",
+        "z": "tab_mqtt_c13",
+        "name": "Status ESP",
+        "mode": "link",
+        "links": [
+            "36681ff8c4ecfff8"
+        ],
+        "x": 365,
+        "y": 220,
+        "wires": []
     },
     {
         "id": "c13_cmd_in",
@@ -1000,7 +1164,7 @@
         "wires": []
     },
     {
-        "id": "aea3ad345382c050",
+        "id": "468aceec901334a9",
         "type": "global-config",
         "env": [],
         "modules": {
