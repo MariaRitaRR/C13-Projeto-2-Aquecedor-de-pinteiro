@@ -1,3 +1,13 @@
+/*
+Código de controle fuzzy para o ESP32, simulando o controle de temperatura de uma planta (campanula)
+ em um ambiente com temperatura ambiente variável. O código se conecta a um broker MQTT público (HiveMQ) 
+e publica os dados de temperatura, erro, variação do erro e sinal de controle a cada segundo.
+
+O código também permite a configuração de três setpoints de temperatura e a seleção do setpoint ativo 
+via tópicos MQTT. Além disso, é possível ajustar a temperatura ambiente através de um tópico MQTT.
+
+*/
+
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
