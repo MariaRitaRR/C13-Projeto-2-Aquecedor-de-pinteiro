@@ -1,11 +1,13 @@
 /*
-Código de controle fuzzy para o ESP32, simulando o controle de temperatura de uma planta (campanula)
- em um ambiente com temperatura ambiente variável. O código se conecta a um broker MQTT público (HiveMQ) 
-e publica os dados de temperatura, erro, variação do erro e sinal de controle a cada segundo.
+  C213 - Projeto 2 | Julia, Maria Rita e Raissa
 
-O código também permite a configuração de três setpoints de temperatura e a seleção do setpoint ativo 
-via tópicos MQTT. Além disso, é possível ajustar a temperatura ambiente através de um tópico MQTT.
+  Controle fuzzy de temperatura de um pinteiro aquecido por uma campânula (lâmpada),
+  com o ESP32 simulado no Wokwi. O mesmo ESP32 roda o modelo térmico do pinteiro
+  e o controlador fuzzy, e a cada segundo publica temperatura, erro, variação do
+  erro e potência no broker MQTT público (HiveMQ).
 
+  Pelo MQTT também é possível configurar os três setpoints, escolher o setpoint
+  ativo e ajustar a temperatura ambiente (perturbação).
 */
 
 #include <WiFi.h>
@@ -15,7 +17,7 @@ via tópicos MQTT. Além disso, é possível ajustar a temperatura ambiente atra
 // Etapa de configuração
 const char* BROKER = "broker.hivemq.com";
 const char* PREFIXO = "inatel/2026/c13/campanula/";
-const unsigned long TS_MS = 1000;
+const unsigned long TS_MS = 1000;   // período de amostragem (Ts = 1 s)
 
 const float A = 0.90;    // inércia
 const float B = 0.024;   // ganho do atuador
@@ -25,7 +27,7 @@ const float B = 0.024;   // ganho do atuador
 const float MF_E[5][4]  = {{-11,-11,-2,-1},   {-2,-1,-1,0},  {-1,0,0,1},  {0,1,1,2},  {1,2,15,15}};
 const float MF_DE[5][4] = {{-2.5,-2.5,-2,-1}, {-2,-1,-1,0},  {-1,0,0,1},  {0,1,1,2},  {1,2,2.5,2.5}};
 
-float muE[5], muDE[5]; 
+float muE[5], muDE[5];
 
 //                            MB            B               M                A                MA
 const float MF_U[5][4] = {{0,0,0,25},  {0,25,25,50},  {25,50,50,75},  {50,75,75,100},  {75,100,100,100}};
@@ -49,7 +51,7 @@ float trapezio(float x, float a, float b, float c, float d ){
   if (x < a || x > d) return 0; //fora da funcao
   if (x >= b && x <= c) return 1; //no topo
   if (x < b) return (x - a) / (b - a); //subindo
-  return (d - x) / (d - c); //descendo 
+  return (d - x) / (d - c); //descendo
 }
 
 
@@ -105,7 +107,7 @@ void inferir(){
       float w = fminf(muE[i], muDE[j]); // "SE e é X E Δe é Y" -> mínimo
       int s = REGRAS[i][j];             // "ENTÃO u é Z"
       forca[s] = fmax(forca[s], w);     // várias regras no mesmo termo -> máximo
-    } 
+    }
   }
 }
 void defuzzificar(){
@@ -116,13 +118,13 @@ void defuzzificar(){
     float mu = 0;
     for (int s = 0; s < 5; s++){
       float corte = fminf(forca[s], trapezio(x, MF_U[s][0], MF_U[s][1], MF_U[s][2], MF_U[s][3]));
-      mu = fmaxf(mu, corte);     
+      mu = fmaxf(mu, corte);
     }
     num += x * mu;
     den += mu;
   }
 
-  if (den > 0) u = num / den;          
+  if (den > 0) u = num / den;
 }
 void atuar(){
   u = constrain(u, 0, 100);
@@ -192,7 +194,7 @@ void publicarEstado(){
 
 void callback(char* topicoRecebido, byte* payload, unsigned int tamanho){
 
-  //copar o payload para uma String
+  //copiar o payload para uma String
   String msg;
   for (unsigned int i = 0; i < tamanho; i++){
     msg += (char)payload[i];
@@ -200,7 +202,7 @@ void callback(char* topicoRecebido, byte* payload, unsigned int tamanho){
   String t = String (topicoRecebido);
   float valor = msg.toFloat();
 
-  Serial.println("Recebido [" + t + "] = ");
+  Serial.print("Recebido [" + t + "] = ");
   Serial.println(msg);
 
   //aplicar o comando
@@ -212,7 +214,7 @@ void callback(char* topicoRecebido, byte* payload, unsigned int tamanho){
     if(n>=1 && n <= 3) spAtivo = n -1;
     else return;
   }
-  else if( t ==topico("cmd/tamb")) tamb = valor; //se a gente quiser entrar
+  else if (t == topico("cmd/tamb") && valor >= 20 && valor <= 25) tamb = valor; // perturbação
   else {
     Serial.println(" -> ignorado (tópico desconhecido ou valor fora da faixa)");
     return;
@@ -220,7 +222,9 @@ void callback(char* topicoRecebido, byte* payload, unsigned int tamanho){
   //confirmação com o dashboard
   publicarEstado();
 }
-//usada durante a fase de testes do código
+
+// testes usados durante o desenvolvimento (não são chamados no loop; para usar, chamar no setup)
+// confere os graus de pertinência para valores conhecidos de e e Δe
 void testarFuzzificacao(){
   float testes[] = {0.5, -1.5, 1.2, 20, -0.46};
   for (float x : testes){
@@ -232,6 +236,7 @@ void testarFuzzificacao(){
   e = 0; de = 0;
 }
 
+// confere a cadeia completa (fuzzificação, inferência e defuzzificação): gerou a Tabela 4 do relatório
 void testarInferencia(){
   float casos[][2] = {{0, 0}, {0.5, 0}, {20, 0}, {-20, 0}};
   for (auto& c : casos){
@@ -263,7 +268,7 @@ void loop(){
     ultimo = millis();
 
     leitura();         // lê T[k] e calcula e, Δe
-    fuzzificar();      
+    fuzzificar();
     inferir();
     defuzzificar();
     atuar();           // satura u[k]
