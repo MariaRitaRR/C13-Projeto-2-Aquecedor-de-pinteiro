@@ -6,9 +6,9 @@ Controlador fuzzy Mamdani que regula a temperatura de um pinteiro aquecido por u
 
 **Integrantes:** Julia Alves Alvarenga Pereira, Maria Rita Raposo Rosa e Raissa Rodrigues de Souza
 
-- Relatório: [`relatorio/Relatorio_Projeto2_C13.pdf`](relatorio/Relatorio_Projeto2_C13.pdf)
+- Relatório: [`relatorio/Controle_Fuzzy_de_Temperatura_de_um_Pinteiro_com_ESP32_e_Monitoramento_via_MQTT__3_.pdf`](relatorio/Controle_Fuzzy_de_Temperatura_de_um_Pinteiro_com_ESP32_e_Monitoramento_via_MQTT__3_.pdf)
 - Simulação no Wokwi: https://wokwi.com/projects/482067684419435521
-- Vídeo de apresentação: *[link a inserir]*
+- Vídeo de apresentação: https://youtu.be/XVQXDARiPAQ?si=-LsYPfZ4Ml-7GywT
 
 ---
 
